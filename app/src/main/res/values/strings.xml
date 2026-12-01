@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">İkarus</string>
+    <string name="ikarus_panel_subtitle">EKİP PANELİ</string>
+    <string name="reminder_channel_name">Program Hatırlatıcıları</string>
+    <string name="reminder_channel_desc">İkarus haftalık program ve geciken görev hatırlatıcı bildirimleri</string>
+    <string name="screenshare_channel_name">Ekran Paylaşımı</string>
+    <string name="screenshare_channel_desc">Aktif ekran paylaşımı oturumu bildirimi</string>
+</resources>

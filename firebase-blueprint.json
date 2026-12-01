@@ -1,0 +1,259 @@
+{
+  "entities": {
+    "TeamWorkspace": {
+      "title": "TeamWorkspace",
+      "description": "Shared Ikarus team workspace holding authorized Google member UIDs.",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string", "description": "Firebase Auth UID of workspace creator" },
+        "teamName": { "type": "string", "description": "Workspace display name" },
+        "memberUids": { "type": "array", "description": "List of Firebase Auth UIDs belonging to the team" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp on creation" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp on update" }
+      },
+      "required": ["ownerUid", "teamName", "memberUids", "createdAt", "updatedAt"]
+    },
+    "TeamMember": {
+      "title": "TeamMember",
+      "description": "Team member account managed by admin Muhammed with username, hashed password, and permissions.",
+      "type": "object",
+      "properties": {
+        "teamId": { "type": "string" },
+        "createdByUid": { "type": "string" },
+        "memberUids": { "type": "array" },
+        "fullName": { "type": "string" },
+        "roleTitle": { "type": "string" },
+        "username": { "type": "string" },
+        "passwordHash": { "type": "string" },
+        "adminFlag": { "type": "boolean" },
+        "canPostAnnouncement": { "type": "boolean" },
+        "canEditSchedule": { "type": "boolean" },
+        "canSendNotification": { "type": "boolean" },
+        "canDisableReminders": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "teamId",
+        "createdByUid",
+        "memberUids",
+        "fullName",
+        "roleTitle",
+        "username",
+        "passwordHash",
+        "adminFlag",
+        "canPostAnnouncement",
+        "canEditSchedule",
+        "canSendNotification",
+        "canDisableReminders",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Announcement": {
+      "title": "Announcement",
+      "description": "Team announcement published by authorized members.",
+      "type": "object",
+      "properties": {
+        "teamId": { "type": "string" },
+        "createdByUid": { "type": "string" },
+        "memberUids": { "type": "array" },
+        "title": { "type": "string" },
+        "content": { "type": "string" },
+        "authorName": { "type": "string" },
+        "authorRole": { "type": "string" },
+        "dateLabel": { "type": "string" },
+        "pinned": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "teamId",
+        "createdByUid",
+        "memberUids",
+        "title",
+        "content",
+        "authorName",
+        "authorRole",
+        "dateLabel",
+        "pinned",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ScheduleTask": {
+      "title": "ScheduleTask",
+      "description": "Per-member weekly program task with reminder time and completion status.",
+      "type": "object",
+      "properties": {
+        "teamId": { "type": "string" },
+        "createdByUid": { "type": "string" },
+        "memberUids": { "type": "array" },
+        "targetMemberId": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "weekNumber": { "type": "integer" },
+        "weekRangeLabel": { "type": "string" },
+        "dueDateLabel": { "type": "string" },
+        "reminderTimeLabel": { "type": "string" },
+        "assigneeName": { "type": "string" },
+        "category": { "type": "string" },
+        "completed": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "teamId",
+        "createdByUid",
+        "memberUids",
+        "targetMemberId",
+        "title",
+        "description",
+        "weekNumber",
+        "weekRangeLabel",
+        "dueDateLabel",
+        "reminderTimeLabel",
+        "assigneeName",
+        "category",
+        "completed",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Real-time team chat message with optional pinning and image/file attachments.",
+      "type": "object",
+      "properties": {
+        "teamId": { "type": "string" },
+        "createdByUid": { "type": "string" },
+        "memberUids": { "type": "array" },
+        "channel": { "type": "string" },
+        "senderMemberId": { "type": "string" },
+        "senderName": { "type": "string" },
+        "senderRole": { "type": "string" },
+        "senderAdmin": { "type": "boolean" },
+        "content": { "type": "string" },
+        "timeLabel": { "type": "string" },
+        "pinned": { "type": "boolean" },
+        "attachmentType": { "type": "string" },
+        "attachmentName": { "type": "string" },
+        "attachmentMimeType": { "type": "string" },
+        "attachmentDataBase64": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "teamId",
+        "createdByUid",
+        "memberUids",
+        "channel",
+        "senderMemberId",
+        "senderName",
+        "senderRole",
+        "senderAdmin",
+        "content",
+        "timeLabel",
+        "pinned",
+        "attachmentType",
+        "attachmentName",
+        "attachmentMimeType",
+        "attachmentDataBase64",
+        "createdAt"
+      ]
+    },
+    "MeetingParticipant": {
+      "title": "MeetingParticipant",
+      "description": "Active voice/video/screen-share meeting room participant status.",
+      "type": "object",
+      "properties": {
+        "teamId": { "type": "string" },
+        "createdByUid": { "type": "string" },
+        "memberUids": { "type": "array" },
+        "memberId": { "type": "string" },
+        "name": { "type": "string" },
+        "roleTitle": { "type": "string" },
+        "micOn": { "type": "boolean" },
+        "cameraOn": { "type": "boolean" },
+        "screenSharing": { "type": "boolean" },
+        "inRoom": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "teamId",
+        "createdByUid",
+        "memberUids",
+        "memberId",
+        "name",
+        "roleTitle",
+        "micOn",
+        "cameraOn",
+        "screenSharing",
+        "inRoom",
+        "updatedAt"
+      ]
+    },
+    "TeamNotification": {
+      "title": "TeamNotification",
+      "description": "Direct or automated notification delivered to target team member device(s).",
+      "type": "object",
+      "properties": {
+        "teamId": { "type": "string" },
+        "createdByUid": { "type": "string" },
+        "memberUids": { "type": "array" },
+        "targetMemberId": { "type": "string" },
+        "targetMemberName": { "type": "string" },
+        "title": { "type": "string" },
+        "message": { "type": "string" },
+        "category": { "type": "string" },
+        "senderMemberId": { "type": "string" },
+        "senderName": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "teamId",
+        "createdByUid",
+        "memberUids",
+        "targetMemberId",
+        "targetMemberName",
+        "title",
+        "message",
+        "category",
+        "senderMemberId",
+        "senderName",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/teams/{teamId}": {
+      "schema": { "$ref": "#/entities/TeamWorkspace" },
+      "description": "Team workspace root document"
+    },
+    "/teams/{teamId}/members/{memberId}": {
+      "schema": { "$ref": "#/entities/TeamMember" },
+      "description": "Team member profiles and permissions"
+    },
+    "/teams/{teamId}/announcements/{announcementId}": {
+      "schema": { "$ref": "#/entities/Announcement" },
+      "description": "Team announcements"
+    },
+    "/teams/{teamId}/tasks/{taskId}": {
+      "schema": { "$ref": "#/entities/ScheduleTask" },
+      "description": "Per-member weekly schedule tasks"
+    },
+    "/teams/{teamId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Real-time team chat messages"
+    },
+    "/teams/{teamId}/participants/{participantId}": {
+      "schema": { "$ref": "#/entities/MeetingParticipant" },
+      "description": "Live meeting room participant status"
+    },
+    "/teams/{teamId}/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/TeamNotification" },
+      "description": "Targeted and automated team notifications"
+    }
+  }
+}

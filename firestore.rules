@@ -1,0 +1,333 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isBootstrappedAdmin() {
+      return isSignedIn() &&
+        request.auth.token.email == 'ikarusokulhesabi@gmail.com' &&
+        request.auth.token.email_verified == true;
+    }
+
+    function isValidUidList(listVal) {
+      return listVal is list &&
+        listVal.size() >= 1 &&
+        listVal.size() <= 100 &&
+        listVal[0] is string;
+    }
+
+    function isMemberDoc(data) {
+      return isSignedIn() && (request.auth.uid in data.memberUids || isBootstrappedAdmin());
+    }
+
+    function isValidTeamWorkspace(data) {
+      return data.ownerUid is string && data.ownerUid.size() >= 1 && data.ownerUid.size() <= 128 &&
+        data.teamName is string && data.teamName.size() >= 1 && data.teamName.size() <= 80 &&
+        isValidUidList(data.memberUids) &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidTeamMember(data, teamId) {
+      return data.teamId == teamId &&
+        data.createdByUid is string && data.createdByUid.size() >= 1 && data.createdByUid.size() <= 128 &&
+        isValidUidList(data.memberUids) &&
+        data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 80 &&
+        data.roleTitle is string && data.roleTitle.size() >= 1 && data.roleTitle.size() <= 80 &&
+        data.username is string && data.username.size() >= 3 && data.username.size() <= 40 &&
+        data.passwordHash is string && data.passwordHash.size() == 64 &&
+        data.adminFlag is bool &&
+        data.canPostAnnouncement is bool &&
+        data.canEditSchedule is bool &&
+        data.canSendNotification is bool &&
+        (!('canDisableReminders' in data) || data.canDisableReminders is bool) &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidAnnouncement(data, teamId) {
+      return data.teamId == teamId &&
+        data.createdByUid is string && data.createdByUid.size() >= 1 && data.createdByUid.size() <= 128 &&
+        isValidUidList(data.memberUids) &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+        data.content is string && data.content.size() >= 1 && data.content.size() <= 2000 &&
+        data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 80 &&
+        data.authorRole is string && data.authorRole.size() >= 1 && data.authorRole.size() <= 80 &&
+        data.dateLabel is string && data.dateLabel.size() >= 4 && data.dateLabel.size() <= 30 &&
+        data.pinned is bool &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidScheduleTask(data, teamId) {
+      return data.teamId == teamId &&
+        data.createdByUid is string && data.createdByUid.size() >= 1 && data.createdByUid.size() <= 128 &&
+        isValidUidList(data.memberUids) &&
+        data.targetMemberId is string && data.targetMemberId.size() >= 1 && data.targetMemberId.size() <= 128 &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 140 &&
+        data.description is string && data.description.size() <= 500 &&
+        data.weekNumber is int && data.weekNumber >= 1 && data.weekNumber <= 52 &&
+        data.weekRangeLabel is string && data.weekRangeLabel.size() >= 1 && data.weekRangeLabel.size() <= 60 &&
+        data.dueDateLabel is string && data.dueDateLabel.size() >= 1 && data.dueDateLabel.size() <= 40 &&
+        data.reminderTimeLabel is string && data.reminderTimeLabel.size() >= 1 && data.reminderTimeLabel.size() <= 20 &&
+        data.assigneeName is string && data.assigneeName.size() >= 1 && data.assigneeName.size() <= 80 &&
+        data.category is string && data.category.size() >= 1 && data.category.size() <= 40 &&
+        data.completed is bool &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidChatMessage(data, teamId) {
+      return data.teamId == teamId &&
+        data.createdByUid is string && data.createdByUid.size() >= 1 && data.createdByUid.size() <= 128 &&
+        isValidUidList(data.memberUids) &&
+        data.channel is string && data.channel.size() >= 1 && data.channel.size() <= 40 &&
+        data.senderMemberId is string && data.senderMemberId.size() >= 1 && data.senderMemberId.size() <= 128 &&
+        data.senderName is string && data.senderName.size() >= 1 && data.senderName.size() <= 80 &&
+        data.senderRole is string && data.senderRole.size() >= 1 && data.senderRole.size() <= 80 &&
+        data.senderAdmin is bool &&
+        data.content is string && data.content.size() <= 2000 &&
+        data.timeLabel is string && data.timeLabel.size() >= 1 && data.timeLabel.size() <= 20 &&
+        data.pinned is bool &&
+        data.attachmentType is string && data.attachmentType.size() <= 20 &&
+        data.attachmentName is string && data.attachmentName.size() <= 160 &&
+        data.attachmentMimeType is string && data.attachmentMimeType.size() <= 120 &&
+        data.attachmentDataBase64 is string && data.attachmentDataBase64.size() <= 850000 &&
+        (data.content.size() >= 1 || data.attachmentType != '') &&
+        data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    function isValidMeetingParticipant(data, teamId) {
+      return data.teamId == teamId &&
+        data.createdByUid is string && data.createdByUid.size() >= 1 && data.createdByUid.size() <= 128 &&
+        isValidUidList(data.memberUids) &&
+        data.memberId is string && data.memberId.size() >= 1 && data.memberId.size() <= 128 &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 80 &&
+        data.roleTitle is string && data.roleTitle.size() >= 1 && data.roleTitle.size() <= 80 &&
+        data.micOn is bool &&
+        data.cameraOn is bool &&
+        data.screenSharing is bool &&
+        data.inRoom is bool &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidTeamNotification(data, teamId) {
+      return data.teamId == teamId &&
+        data.createdByUid is string && data.createdByUid.size() >= 1 && data.createdByUid.size() <= 128 &&
+        isValidUidList(data.memberUids) &&
+        data.targetMemberId is string && data.targetMemberId.size() >= 1 && data.targetMemberId.size() <= 128 &&
+        data.targetMemberName is string && data.targetMemberName.size() >= 1 && data.targetMemberName.size() <= 80 &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+        data.message is string && data.message.size() >= 1 && data.message.size() <= 1000 &&
+        data.category is string && data.category.size() >= 1 && data.category.size() <= 30 &&
+        data.senderMemberId is string && data.senderMemberId.size() >= 1 && data.senderMemberId.size() <= 128 &&
+        data.senderName is string && data.senderName.size() >= 1 && data.senderName.size() <= 80 &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /teams/{teamId} {
+      allow get: if isSignedIn() && isValidId(teamId) && isMemberDoc(existing());
+      allow list: if isSignedIn() && request.auth.uid in existing().memberUids;
+
+      allow create: if isSignedIn() &&
+        isValidId(teamId) &&
+        incoming().ownerUid == request.auth.uid &&
+        request.auth.uid in incoming().memberUids &&
+        incoming().keys().hasAll(['ownerUid', 'teamName', 'memberUids', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['ownerUid', 'teamName', 'memberUids', 'createdAt', 'updatedAt']) &&
+        isValidTeamWorkspace(incoming());
+
+      allow update: if isSignedIn() &&
+        isValidId(teamId) &&
+        isValidTeamWorkspace(incoming()) &&
+        incoming().ownerUid == existing().ownerUid &&
+        incoming().createdAt == existing().createdAt &&
+        (
+          (existing().ownerUid == request.auth.uid &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['teamName', 'memberUids', 'updatedAt'])) ||
+          (isBootstrappedAdmin() &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['teamName', 'memberUids', 'updatedAt'])) ||
+          (request.auth.uid in incoming().memberUids &&
+            existing().memberUids.size() < 100 &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['memberUids', 'updatedAt']))
+        );
+
+      allow delete: if isSignedIn() && isValidId(teamId) && existing().ownerUid == request.auth.uid;
+
+      match /members/{memberId} {
+        allow get: if isSignedIn() && isValidId(teamId) && isValidId(memberId) && isMemberDoc(existing());
+        allow list: if isSignedIn() && request.auth.uid in existing().memberUids;
+
+        allow create: if isSignedIn() &&
+          isValidId(teamId) && isValidId(memberId) &&
+          incoming().createdByUid == request.auth.uid &&
+          request.auth.uid in incoming().memberUids &&
+          exists(/databases/$(database)/documents/teams/$(teamId)) &&
+          incoming().keys().hasAll(['teamId', 'createdByUid', 'memberUids', 'fullName', 'roleTitle', 'username', 'passwordHash', 'adminFlag', 'canPostAnnouncement', 'canEditSchedule', 'canSendNotification', 'canDisableReminders', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['teamId', 'createdByUid', 'memberUids', 'fullName', 'roleTitle', 'username', 'passwordHash', 'adminFlag', 'canPostAnnouncement', 'canEditSchedule', 'canSendNotification', 'canDisableReminders', 'createdAt', 'updatedAt']) &&
+          incoming().canDisableReminders is bool &&
+          isValidTeamMember(incoming(), teamId);
+
+        allow update: if isSignedIn() &&
+          isValidId(teamId) && isValidId(memberId) &&
+          isMemberDoc(existing()) &&
+          isValidTeamMember(incoming(), teamId) &&
+          incoming().teamId == existing().teamId &&
+          incoming().createdByUid == existing().createdByUid &&
+          incoming().createdAt == existing().createdAt &&
+          (
+            incoming().diff(existing()).affectedKeys().hasOnly(['canPostAnnouncement', 'canEditSchedule', 'canSendNotification', 'canDisableReminders', 'username', 'passwordHash', 'roleTitle', 'fullName', 'memberUids', 'updatedAt']) ||
+            (isBootstrappedAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['canPostAnnouncement', 'canEditSchedule', 'canSendNotification', 'canDisableReminders', 'username', 'passwordHash', 'roleTitle', 'fullName', 'memberUids', 'updatedAt']))
+          );
+
+        allow delete: if isSignedIn() &&
+          isValidId(teamId) && isValidId(memberId) &&
+          isMemberDoc(existing()) &&
+          existing().adminFlag == false;
+      }
+
+      match /announcements/{announcementId} {
+        allow get: if isSignedIn() && isValidId(teamId) && isValidId(announcementId) && isMemberDoc(existing());
+        allow list: if isSignedIn() && request.auth.uid in existing().memberUids;
+
+        allow create: if isSignedIn() &&
+          isValidId(teamId) && isValidId(announcementId) &&
+          incoming().createdByUid == request.auth.uid &&
+          request.auth.uid in incoming().memberUids &&
+          exists(/databases/$(database)/documents/teams/$(teamId)) &&
+          incoming().keys().hasAll(['teamId', 'createdByUid', 'memberUids', 'title', 'content', 'authorName', 'authorRole', 'dateLabel', 'pinned', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['teamId', 'createdByUid', 'memberUids', 'title', 'content', 'authorName', 'authorRole', 'dateLabel', 'pinned', 'createdAt', 'updatedAt']) &&
+          isValidAnnouncement(incoming(), teamId);
+
+        allow update: if isSignedIn() &&
+          isValidId(teamId) && isValidId(announcementId) &&
+          isMemberDoc(existing()) &&
+          isValidAnnouncement(incoming(), teamId) &&
+          incoming().teamId == existing().teamId &&
+          incoming().createdByUid == existing().createdByUid &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['pinned', 'title', 'content', 'memberUids', 'updatedAt']);
+
+        allow delete: if isSignedIn() && isValidId(teamId) && isValidId(announcementId) && isMemberDoc(existing());
+      }
+
+      match /tasks/{taskId} {
+        allow get: if isSignedIn() && isValidId(teamId) && isValidId(taskId) && isMemberDoc(existing());
+        allow list: if isSignedIn() && request.auth.uid in existing().memberUids;
+
+        allow create: if isSignedIn() &&
+          isValidId(teamId) && isValidId(taskId) &&
+          incoming().createdByUid == request.auth.uid &&
+          request.auth.uid in incoming().memberUids &&
+          exists(/databases/$(database)/documents/teams/$(teamId)) &&
+          incoming().keys().hasAll(['teamId', 'createdByUid', 'memberUids', 'targetMemberId', 'title', 'description', 'weekNumber', 'weekRangeLabel', 'dueDateLabel', 'reminderTimeLabel', 'assigneeName', 'category', 'completed', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['teamId', 'createdByUid', 'memberUids', 'targetMemberId', 'title', 'description', 'weekNumber', 'weekRangeLabel', 'dueDateLabel', 'reminderTimeLabel', 'assigneeName', 'category', 'completed', 'createdAt', 'updatedAt']) &&
+          isValidScheduleTask(incoming(), teamId);
+
+        allow update: if isSignedIn() &&
+          isValidId(teamId) && isValidId(taskId) &&
+          isMemberDoc(existing()) &&
+          isValidScheduleTask(incoming(), teamId) &&
+          incoming().teamId == existing().teamId &&
+          incoming().createdByUid == existing().createdByUid &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['completed', 'targetMemberId', 'title', 'description', 'weekNumber', 'weekRangeLabel', 'dueDateLabel', 'reminderTimeLabel', 'assigneeName', 'category', 'memberUids', 'updatedAt']);
+
+        allow delete: if isSignedIn() && isValidId(teamId) && isValidId(taskId) && isMemberDoc(existing());
+      }
+
+      match /messages/{messageId} {
+        allow get: if isSignedIn() && isValidId(teamId) && isValidId(messageId) && isMemberDoc(existing());
+        allow list: if isSignedIn() && request.auth.uid in existing().memberUids;
+
+        allow create: if isSignedIn() &&
+          isValidId(teamId) && isValidId(messageId) &&
+          incoming().createdByUid == request.auth.uid &&
+          request.auth.uid in incoming().memberUids &&
+          exists(/databases/$(database)/documents/teams/$(teamId)) &&
+          incoming().keys().hasAll(['teamId', 'createdByUid', 'memberUids', 'channel', 'senderMemberId', 'senderName', 'senderRole', 'senderAdmin', 'content', 'timeLabel', 'pinned', 'attachmentType', 'attachmentName', 'attachmentMimeType', 'attachmentDataBase64', 'createdAt']) &&
+          incoming().keys().hasOnly(['teamId', 'createdByUid', 'memberUids', 'channel', 'senderMemberId', 'senderName', 'senderRole', 'senderAdmin', 'content', 'timeLabel', 'pinned', 'attachmentType', 'attachmentName', 'attachmentMimeType', 'attachmentDataBase64', 'createdAt']) &&
+          isValidChatMessage(incoming(), teamId);
+
+        allow update: if isSignedIn() &&
+          isValidId(teamId) && isValidId(messageId) &&
+          isMemberDoc(existing()) &&
+          isValidChatMessage(incoming(), teamId) &&
+          incoming().teamId == existing().teamId &&
+          incoming().createdByUid == existing().createdByUid &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['pinned', 'memberUids']);
+
+        allow delete: if isSignedIn() && isValidId(teamId) && isValidId(messageId) && isMemberDoc(existing());
+      }
+
+      match /participants/{participantId} {
+        allow get: if isSignedIn() && isValidId(teamId) && isValidId(participantId) && isMemberDoc(existing());
+        allow list: if isSignedIn() && request.auth.uid in existing().memberUids;
+
+        allow create: if isSignedIn() &&
+          isValidId(teamId) && isValidId(participantId) &&
+          incoming().createdByUid == request.auth.uid &&
+          request.auth.uid in incoming().memberUids &&
+          exists(/databases/$(database)/documents/teams/$(teamId)) &&
+          incoming().keys().hasAll(['teamId', 'createdByUid', 'memberUids', 'memberId', 'name', 'roleTitle', 'micOn', 'cameraOn', 'screenSharing', 'inRoom', 'updatedAt']) &&
+          incoming().keys().hasOnly(['teamId', 'createdByUid', 'memberUids', 'memberId', 'name', 'roleTitle', 'micOn', 'cameraOn', 'screenSharing', 'inRoom', 'updatedAt']) &&
+          isValidMeetingParticipant(incoming(), teamId);
+
+        allow update: if isSignedIn() &&
+          isValidId(teamId) && isValidId(participantId) &&
+          isMemberDoc(existing()) &&
+          isValidMeetingParticipant(incoming(), teamId) &&
+          incoming().teamId == existing().teamId &&
+          incoming().memberId == existing().memberId &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['micOn', 'cameraOn', 'screenSharing', 'inRoom', 'memberUids', 'updatedAt']);
+
+        allow delete: if isSignedIn() && isValidId(teamId) && isValidId(participantId) && isMemberDoc(existing());
+      }
+
+      match /notifications/{notificationId} {
+        allow get: if isSignedIn() && isValidId(teamId) && isValidId(notificationId) && isMemberDoc(existing());
+        allow list: if isSignedIn() && request.auth.uid in existing().memberUids;
+
+        allow create: if isSignedIn() &&
+          isValidId(teamId) && isValidId(notificationId) &&
+          incoming().createdByUid == request.auth.uid &&
+          request.auth.uid in incoming().memberUids &&
+          exists(/databases/$(database)/documents/teams/$(teamId)) &&
+          incoming().keys().hasAll(['teamId', 'createdByUid', 'memberUids', 'targetMemberId', 'targetMemberName', 'title', 'message', 'category', 'senderMemberId', 'senderName', 'createdAt', 'updatedAt']) &&
+          incoming().keys().hasOnly(['teamId', 'createdByUid', 'memberUids', 'targetMemberId', 'targetMemberName', 'title', 'message', 'category', 'senderMemberId', 'senderName', 'createdAt', 'updatedAt']) &&
+          isValidTeamNotification(incoming(), teamId);
+
+        allow update: if isSignedIn() &&
+          isValidId(teamId) && isValidId(notificationId) &&
+          isMemberDoc(existing()) &&
+          isValidTeamNotification(incoming(), teamId) &&
+          incoming().teamId == existing().teamId &&
+          incoming().createdByUid == existing().createdByUid &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().diff(existing()).affectedKeys().hasOnly(['memberUids', 'updatedAt']);
+
+        allow delete: if isSignedIn() && isValidId(teamId) && isValidId(notificationId) && isMemberDoc(existing());
+      }
+    }
+  }
+}

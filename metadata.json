@@ -1,0 +1,6 @@
+{
+  "name": "İkarus",
+  "description": "İkarus ekip iletişim, duyuru, haftalık program ve canlı sesli/görüntülü toplantı paneli.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
