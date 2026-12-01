@@ -125,6 +125,7 @@ import com.example.ui.theme.IkarusOrangePressed
 import com.example.ui.theme.IkarusOrangeSoft
 import com.example.ui.theme.IkarusSlate
 import com.google.firebase.Firebase
+import com.google.firebase.FirebaseApp
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.auth
 import kotlinx.coroutines.delay
@@ -133,8 +134,16 @@ import kotlinx.coroutines.launch
 
 @Composable
 fun IkarusAuthRoot() {
-    var firebaseUser by remember { mutableStateOf(Firebase.auth.currentUser) }
     val context = LocalContext.current
+    val isFirebaseReady = remember(context) {
+        FirebaseApp.getApps(context).isNotEmpty()
+    }
+    if (!isFirebaseReady) {
+        MissingFirebaseConfigScreen()
+        return
+    }
+
+    var firebaseUser by remember { mutableStateOf(Firebase.auth.currentUser) }
     val credentialManager = remember(context) { CredentialManager.create(context) }
     val scope = rememberCoroutineScope()
 
@@ -166,6 +175,46 @@ fun IkarusAuthRoot() {
                     }
                 }
             )
+        }
+    }
+}
+
+@Composable
+private fun MissingFirebaseConfigScreen() {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(IkarusNavy)
+            .statusBarsPadding()
+            .navigationBarsPadding()
+            .padding(24.dp),
+        contentAlignment = Alignment.Center
+    ) {
+        Card(
+            modifier = Modifier.widthIn(max = 460.dp),
+            shape = RoundedCornerShape(24.dp),
+            colors = CardDefaults.cardColors(containerColor = IkarusCream)
+        ) {
+            Column(
+                modifier = Modifier.padding(24.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                IkarusBrandBadge(darkText = true)
+                Text(
+                    text = "Firebase Yapılandırması Eksik",
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = IkarusInk,
+                    textAlign = TextAlign.Center
+                )
+                Text(
+                    text = "Bu APK dosyası oluşturulurken google-services.json dosyası pakete dahil edilmemiş. GitHub deponda Settings > Secrets and variables > Actions bölümüne GOOGLE_SERVICES_JSON ve DEBUG_KEYSTORE_BASE64 anahtarlarını ekleyip Actions derlemesini yeniden çalıştırarak güncel APK'yı kur.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = IkarusSlate,
+                    textAlign = TextAlign.Center
+                )
+            }
         }
     }
 }
